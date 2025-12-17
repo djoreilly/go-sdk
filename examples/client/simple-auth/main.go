@@ -51,7 +51,7 @@ func registerClient(ctx context.Context, authServerURL, redirectURI string, auth
 		GrantTypes:              []string{"authorization_code", "refresh_token"},
 		ResponseTypes:           []string{"code"},
 		TokenEndpointAuthMethod: "client_secret_post",
-		Scope:                   "user",
+		Scope:                   "mcp:tools mcp:read",
 	}
 
 	registrationEndpoint := authMeta.RegistrationEndpoint
@@ -117,7 +117,7 @@ func performOAuthFlow(ctx context.Context, args auth.OAuthHandlerArgs) (oauth2.T
 	resourceID := url.URL{
 		Scheme: metadataURL.Scheme,
 		Host:   metadataURL.Host,
-		Path:   "/",
+		Path:   "/mcp",
 	}
 
 	fmt.Printf("Fetching protected resource metadata for %s\n", resourceID.String())
@@ -148,10 +148,11 @@ func performOAuthFlow(ctx context.Context, args auth.OAuthHandlerArgs) (oauth2.T
 
 	// Register client dynamically
 	redirectURI := "http://localhost:3030/callback"
-	clientID, clientSecret, err := registerClient(ctx, authServerURL, redirectURI, authMeta)
-	if err != nil {
-		return nil, err
-	}
+	//clientID, clientSecret, err := registerClient(ctx, authServerURL, redirectURI, authMeta)
+	//if err != nil {
+	//	return nil, err
+	//}
+	clientID, clientSecret := "mcp-test-client", ""
 
 	// Start callback server
 	callbackServer := NewCallbackServer(3030)
@@ -183,7 +184,7 @@ func performOAuthFlow(ctx context.Context, args auth.OAuthHandlerArgs) (oauth2.T
 	q.Set("state", state)
 	q.Set("code_challenge", challenge)
 	q.Set("code_challenge_method", "S256")
-	q.Set("scope", "user")
+	q.Set("scope", "mcp:read mcp:tools")
 	q.Set("resource", resourceURL) // RFC 8707: Resource Indicators for OAuth 2.0
 	authURL.RawQuery = q.Encode()
 
